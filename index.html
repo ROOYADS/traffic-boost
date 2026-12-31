@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+  <title>Exclusive Access</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg:#090b12; --panel:rgba(255,255,255,.075); --stroke:rgba(255,255,255,.12);
+      --white:#f7f8fc; --muted:#a2a8b8; --blue:#78a7ff; --purple:#a98cff;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; color:var(--white);
+      background:
+        radial-gradient(ellipse at 12% 0%,rgba(73,107,213,.30),transparent 40%),
+        radial-gradient(ellipse at 90% 30%,rgba(128,75,200,.22),transparent 38%),
+        linear-gradient(160deg,#0b1020,#090b12 65%);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+      padding:calc(24px + env(safe-area-inset-top)) 19px calc(28px + env(safe-area-inset-bottom));
+    }
+    main { max-width:440px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:750; letter-spacing:1.6px; }
+    .brand-mark {
+      width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#83b5ff,#9874ff);color:#0a1020;font-size:17px;
+      box-shadow:0 5px 22px rgba(104,143,255,.3)
+    }
+    .pill { font-size:10px;letter-spacing:1px;color:#c5d5ff;border:1px solid rgba(151,177,255,.28);
+      background:rgba(113,147,255,.09);padding:7px 10px;border-radius:99px;text-transform:uppercase; }
+    .hero { text-align:center; margin:0 0 25px; }
+    .orb {
+      width:106px;height:106px;margin:0 auto 23px;border-radius:32px;display:grid;place-items:center;
+      background:linear-gradient(145deg,rgba(117,169,255,.24),rgba(163,120,255,.13));
+      border:1px solid rgba(190,205,255,.22);box-shadow:0 20px 55px rgba(65,91,190,.18),inset 0 1px 0 rgba(255,255,255,.2);
+      position:relative;overflow:hidden;
+    }
+    .orb:before { content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:rgba(139,171,255,.17);filter:blur(20px); }
+    .orb span { position:relative;font-size:43px; }
+    h1 { margin:0; font-size:34px; line-height:1.05; letter-spacing:-1.35px; font-weight:800; }
+    .gradient { background:linear-gradient(95deg,#a8ceff,#c5a6ff 70%);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .sub { max-width:310px;margin:13px auto 0;color:var(--muted);font-size:14px;line-height:1.55; }
+    .card {
+      background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));
+      border:1px solid var(--stroke);border-radius:24px;padding:21px;
+      box-shadow:0 18px 50px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    }
+    .eyebrow { color:#b9c9ed;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:9px; }
+    h2 { font-size:19px;letter-spacing:-.3px;margin:0 0 8px; }
+    .copy { color:var(--muted);font-size:13px;line-height:1.55;margin:0; }
+    .field-label { display:block;color:#c7cde0;font-size:10px;font-weight:800;letter-spacing:1.3px;margin:20px 0 8px; }
+    input {
+      width:100%;height:51px;border-radius:14px;border:1px solid rgba(255,255,255,.13);
+      background:rgba(4,7,15,.55);color:#fff;padding:0 14px;font-size:14px;outline:none;
+    }
+    input::placeholder { color:#737d91; }
+    input:focus { border-color:rgba(133,170,255,.8);box-shadow:0 0 0 3px rgba(107,147,255,.12); }
+    .btn {
+      display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:53px;
+      margin-top:14px;border:0;border-radius:15px;cursor:pointer;text-decoration:none;
+      color:#08101f;background:linear-gradient(100deg,#a7cbff,#c2a5ff);
+      font-size:14px;font-weight:800;letter-spacing:.1px;
+      box-shadow:0 10px 28px rgba(116,143,255,.22);transition:transform .15s ease,filter .15s ease;
+    }
+    .btn:active { transform:scale(.985);filter:brightness(.95); }
+    .btn:disabled { opacity:.4;cursor:not-allowed; }
+    .quiet { margin-top:14px;text-align:center;color:#8f98ab;font-size:11px;line-height:1.5; }
+    .steps { display:grid;gap:13px;margin:19px 0 0; }
+    .step { display:flex;gap:11px;align-items:flex-start; }
+    .num { width:25px;height:25px;flex:0 0 25px;border-radius:9px;display:grid;place-items:center;
+      background:rgba(130,166,255,.14);color:#c3d7ff;font-size:11px;font-weight:800; }
+    .step strong { display:block;font-size:12px;margin:1px 0 3px; }
+    .step span { color:var(--muted);font-size:11px;line-height:1.4;display:block; }
+    .hidden { display:none !important; }
+    .fine { margin:17px 8px 0;text-align:center;color:#747e91;font-size:10px;line-height:1.55; }
+    .success-icon { font-size:32px;margin-bottom:11px; }
+    @media (max-width:360px) { h1{font-size:30px}.card{padding:18px} }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><div class="brand-mark">↗</div> EXCLUSIVE ACCESS</div>
+    <div class="pill">Quick & simple</div>
+  </div>
+
+  <section class="hero">
+    <div class="orb"><span>✦</span></div>
+    <h1>One Simple Step.<br><span class="gradient">One Destination.</span></h1>
+    <p class="sub">Continue to our featured Yandex Market page in just one tap.</p>
+  </section>
+
+  <section class="card" id="start">
+    <div class="eyebrow">Welcome</div>
+    <h2>Ready to continue?</h2>
+    <p class="copy">You can enter your website link below. It is not uploaded, saved, shared, or sent to anyone.</p>
+    <label class="field-label" for="userLink">YOUR WEBSITE LINK <span style="color:#818ba0;font-weight:500">(OPTIONAL)</span></label>
+    <input id="userLink" type="url" inputmode="url" autocomplete="off" placeholder="https://yourwebsite.com">
+    <button class="btn" id="continue" type="button">Continue <span>→</span></button>
+    <div class="quiet">No account needed · No link storage · No link sharing</div>
+  </section>
+
+  <section class="card hidden" id="next">
+    <div class="success-icon">✧</div>
+    <div class="eyebrow">Next step</div>
+    <h2>You're ready to go.</h2>
+    <p class="copy">Your optional link was not sent or saved. Use the button below to open the featured page.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><strong>Continue to Yandex Market</strong><span>Open the featured page in your browser.</span></div></div>
+      <div class="step"><div class="num">2</div><div><strong>Explore the page</strong><span>Review the products and details directly on the site.</span></div></div>
+    </div>
+    <button class="btn" id="openMarket" type="button">Open Yandex Market ↗</button>
+    <div class="quiet" id="status" aria-live="polite"></div>
+    <button class="btn" id="back" type="button" style="background:rgba(255,255,255,.08);color:#e8edfa;box-shadow:none;border:1px solid rgba(255,255,255,.12)">Go Back</button>
+  </section>
+
+  <p class="fine">This mini app does not provide traffic boosting or verify visits. The external page is operated by Yandex Market. No prize or one-ruble iPhone offer is being advertised here.</p>
+</main>
+<script>
+(() => {
+  const TARGET = "https://market.yandex.ru/cc/ByYRwK";
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor("#090b12"); } catch(e) {}
+    try { tg.setBackgroundColor("#090b12"); } catch(e) {}
+  }
+  const start = document.getElementById("start");
+  const next = document.getElementById("next");
+  const field = document.getElementById("userLink");
+  const continueBtn = document.getElementById("continue");
+  const status = document.getElementById("status");
+
+  function looksLikeUrl(v) {
+    if (!v.trim()) return true;
+    try {
+      const u = new URL(v.trim());
+      return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".");
+    } catch(e) { return false; }
+  }
+  continueBtn.addEventListener("click", () => {
+    if (!looksLikeUrl(field.value)) {
+      field.focus();
+      field.setCustomValidity("Please enter a valid website URL, or leave this field empty.");
+      field.reportValidity();
+      field.setCustomValidity("");
+      return;
+    }
+    // Intentionally discard the entered value; no network request or local storage.
+    field.value = "";
+    start.classList.add("hidden");
+    next.classList.remove("hidden");
+    if (tg && tg.BackButton) {
+      tg.BackButton.show();
+      tg.BackButton.onClick(showStart);
+    }
+  });
+  function showStart() {
+    next.classList.add("hidden");
+    start.classList.remove("hidden");
+    status.textContent = "";
+    if (tg && tg.BackButton) tg.BackButton.hide();
+  }
+  document.getElementById("back").addEventListener("click", showStart);
+  document.getElementById("openMarket").addEventListener("click", () => {
+    status.textContent = "Opening the featured page…";
+    if (tg && tg.openLink) tg.openLink(TARGET);
+    else window.open(TARGET, "_blank", "noopener,noreferrer");
+  });
+})();
+</script>
+</body>
+</html>
